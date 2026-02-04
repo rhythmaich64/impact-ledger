@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Impact Ledger</title>
+
+    <!-- Tailwind CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Optional: nicer default font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+      html, body { font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; }
+      /* Subtle background grid */
+      .bg-grid {
+        background-image:
+          radial-gradient(circle at 1px 1px, rgba(15, 23, 42, 0.08) 1px, transparent 0);
+        background-size: 22px 22px;
+      }
+      /* Simple toast animation */
+      .toast-enter { opacity: 0; transform: translateY(8px); }
+      .toast-enter-active { opacity: 1; transform: translateY(0); transition: all 180ms ease; }
+      :root { --bain-red: #cc0000; }
+
+  .bg-brand { background-color: var(--bain-red) !important; }
+  .text-brand { color: var(--bain-red) !important; }
+  .border-brand { border-color: var(--bain-red) !important; }
+
+  .bg-brand-hover:hover { background-color: #b00000 !important; } /* slightly darker hover */
+    </style>
+  </head>
+
+  <body class="min-h-screen bg-slate-50 text-slate-900">
+    <!-- Top bar -->
+    <header class="sticky top-0 z-20 border-b border-slate-200 bg-white/80 backdrop-blur">
+      <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
+        <div class="flex items-center gap-3">
+          <div class="h-9 w-9 rounded-xl bg-brand text-white grid place-items-center font-bold">IL</div>
+          <div>
+            <div class="font-semibold leading-tight">Impact Ledger</div>
+            <div class="text-xs text-slate-500 leading-tight">Private, lightweight tracking for invisible work</div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="demoBtn" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium hover:bg-slate-50">
+            Load Demo
+          </button>
+          <button id="settingsBtn" class="rounded-xl bg-brand px-3 py-2 text-sm font-medium text-white hover:bg-slate-800">
+            Settings
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="bg-grid">
+      <div class="mx-auto max-w-6xl px-4 py-8">
+        <div class="grid gap-6 md:grid-cols-3">
+          <div class="md:col-span-2">
+            <h1 class="text-2xl md:text-3xl font-bold tracking-tight">
+              Make invisible work visible — without bureaucracy.
+            </h1>
+            <p class="mt-2 text-slate-600">
+              Log mentorship, recruiting, DEI/community leadership, and culture building in <span class="font-semibold">under 30 seconds</span>.
+              Get promotion-ready impact statements instantly.
+            </p>
+
+            <!-- Onboarding helper -->
+            <div class="mt-4 rounded-2xl border border-slate-200 bg-white p-4">
+              <div class="flex items-start gap-3">
+                <div class="mt-0.5 h-8 w-8 rounded-xl bg-slate-100 grid place-items-center">🧭</div>
+                <div>
+                  <div class="font-semibold">How to use</div>
+                  <ol class="mt-1 list-decimal pl-5 text-sm text-slate-600 space-y-1">
+                    <li>Judging for the hackathon? Press 'Load Demo' on the top. Fields will auto-populate.</li>
+                    <ul>Else</ul>
+                    <li>Pick a category and time spent.</li>
+                    <li>Add one sentence on what you did (keep it simple).</li>
+                    <li>Click <span class="font-semibold">Save entry</span> — we generate impact language and review bullets.</li>
+                    <li>Generated impact is hardcoded unless you provide an OpenAI api key in the settings.</li>
+                  </ol>
+                  <p class="mt-2 text-xs text-slate-500">
+                    Privacy: data is stored locally in your browser (LocalStorage). No backend.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- <div class="rounded-2xl border border-slate-200 bg-white p-5">
+            <div class="text-sm font-semibold">Tonight’s goal</div>
+            <div class="mt-2 space-y-2 text-sm text-slate-600">
+              <div class="flex items-center justify-between">
+                <span>Looks polished</span>
+                <span class="font-medium text-slate-900">✅</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span>Works offline</span>
+                <span class="font-medium text-slate-900">✅</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span>No integrations</span>
+                <span class="font-medium text-slate-900">✅</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span>AI-ready later</span>
+                <span class="font-medium text-slate-900">✅</span>
+              </div>
+            </div> -->
+
+            <div class="mt-4 rounded-xl bg-slate-50 p-3 text-xs text-slate-600">
+              <span class="font-semibold text-slate-900">Tip:</span> Click <span class="font-semibold">Load Demo</span> before judging to show value fast.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main -->
+    <main class="mx-auto max-w-6xl px-4 pb-12">
+      <div class="grid gap-6 lg:grid-cols-3">
+        <!-- Log form -->
+        <section class="lg:col-span-1 rounded-2xl border border-slate-200 bg-white p-5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-semibold">Log an entry</h2>
+            <span class="text-xs rounded-full bg-slate-100 px-2 py-1 text-slate-600">~30s</span>
+          </div>
+
+          <form id="entryForm" class="mt-4 space-y-4">
+            <div>
+              <label class="text-sm font-medium">Category</label>
+              <select id="category" class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900">
+                <option>Mentorship</option>
+                <option>Recruiting</option>
+                <option>DEI / Community</option>
+                <option>Culture / Team Health</option>
+                <option>Knowledge Building</option>
+                <option>Other</option>
+              </select>
+              <p class="mt-1 text-xs text-slate-500">Choose the bucket leadership understands.</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="text-sm font-medium">Time spent</label>
+                <select id="timeSpent" class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900">
+                  <option value="15">15m</option>
+                  <option value="30">30m</option>
+                  <option value="60">1h</option>
+                  <option value="90">1.5h</option>
+                  <option value="120">2h</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-sm font-medium">Benefited</label>
+                <select id="benefited" class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900">
+                  <option>Individual</option>
+                  <option>Case team</option>
+                  <option>Office</option>
+                  <option>Community / Affinity team</option>
+                  <option>Firm</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="text-sm font-medium">What did you do?</label>
+              <textarea
+                id="whatDidYouDo"
+                rows="4"
+                class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+                placeholder="Example: Mentored 2 ACs on problem solving + storyline; reviewed their first deliverables and gave actionable feedback."
+              ></textarea>
+              <p class="mt-1 text-xs text-slate-500">One sentence is enough. Don’t write a novel.</p>
+            </div>
+
+            <div class="flex gap-2">
+              <button type="submit" class="flex-1 rounded-xl bg-brand px-3 py-2 text-sm font-semibold text-white hover:bg-slate-800">
+                Save entry
+              </button>
+              <button type="button" id="clearBtn" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium hover:bg-slate-50">
+                Clear
+              </button>
+            </div>
+
+            <div class="rounded-xl bg-slate-50 p-3 text-xs text-slate-600">
+              <span class="font-semibold text-slate-900">Privacy first:</span> entries stay on this device unless you export.
+            </div>
+          </form>
+        </section>
+
+        <!-- Generated output -->
+        <section class="lg:col-span-2 space-y-6">
+          <div class="rounded-2xl border border-slate-200 bg-white p-5">
+            <div class="flex items-center justify-between">
+              <h2 class="text-lg font-semibold">Generated impact</h2>
+              <div class="flex items-center gap-2">
+                <span id="modeBadge" class="text-xs rounded-full bg-slate-100 px-2 py-1 text-slate-600">Mode: Hardcoded</span>
+                <button id="copyImpactBtn" class="rounded-xl border border-brand bg-white px-3 py-2 text-sm font-medium hover:bg-slate-50">
+                  Copy
+                </button>
+              </div>
+            </div>
+
+            <div class="mt-4 grid gap-4 md:grid-cols-3">
+              <div class="md:col-span-2 rounded-2xl bg-slate-50 p-4">
+                <div class="text-xs font-semibold text-slate-500">Impact statement</div>
+                <div id="impactStatement" class="mt-2 text-sm text-slate-900">
+                  Log an entry to generate a crisp, leadership-ready statement.
+                </div>
+              </div>
+
+              <div class="rounded-2xl bg-slate-50 p-4">
+                <div class="text-xs font-semibold text-slate-500">Skills signaled</div>
+                <div id="skills" class="mt-2 flex flex-wrap gap-2"></div>
+              </div>
+            </div>
+
+            <div class="mt-4 rounded-2xl bg-slate-50 p-4">
+              <div class="flex items-center justify-between">
+                <div class="text-xs font-semibold text-slate-500">Review bullets</div>
+                <button id="copyBulletsBtn" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium hover:bg-slate-50">
+                  Copy
+                </button>
+              </div>
+              <ul id="reviewBullets" class="mt-2 list-disc pl-5 text-sm text-slate-900 space-y-1"></ul>
+            </div>
+          </div>
+
+          <!-- Dashboard -->
+          <div class="rounded-2xl border border-slate-200 bg-white p-5">
+            <div class="flex items-center justify-between">
+              <h2 class="text-lg font-semibold">Your dashboard</h2>
+              <div class="flex items-center gap-2">
+                <button id="exportBtn" class="rounded-xl bg-brand px-3 py-2 text-sm font-semibold text-white hover:bg-slate-800">
+                  Export narrative
+                </button>
+                <button id="resetBtn" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium hover:bg-slate-50">
+                  Reset data
+                </button>
+              </div>
+            </div>
+
+            <div class="mt-4 grid gap-4 md:grid-cols-3">
+              <div class="rounded-2xl bg-slate-50 p-4">
+                <div class="text-xs font-semibold text-slate-500">Entries</div>
+                <div id="entriesCount" class="mt-1 text-2xl font-bold">0</div>
+                <div class="mt-2 text-xs text-slate-500">Stored locally on this device.</div>
+              </div>
+
+              <div class="rounded-2xl bg-slate-50 p-4">
+                <div class="text-xs font-semibold text-slate-500">Total time</div>
+                <div id="totalTime" class="mt-1 text-2xl font-bold">0h</div>
+                <div class="mt-2 text-xs text-slate-500">Across all logged contributions.</div>
+              </div>
+
+              <div class="rounded-2xl bg-slate-50 p-4">
+                <div class="text-xs font-semibold text-slate-500">Top category</div>
+                <div id="topCategory" class="mt-1 text-2xl font-bold">—</div>
+                <div class="mt-2 text-xs text-slate-500">Where your invisible work goes.</div>
+              </div>
+            </div>
+
+            <div class="mt-4 grid gap-4 md:grid-cols-2">
+              <div class="rounded-2xl bg-slate-50 p-4">
+                <div class="text-xs font-semibold text-slate-500">By category</div>
+                <div id="byCategory" class="mt-3 space-y-2"></div>
+              </div>
+
+              <div class="rounded-2xl bg-slate-50 p-4">
+                <div class="text-xs font-semibold text-slate-500">Who benefited</div>
+                <div id="byBenefited" class="mt-3 space-y-2"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Export modal -->
+          <div id="exportModal" class="hidden fixed inset-0 z-30">
+            <div class="absolute inset-0 bg-black/40"></div>
+            <div class="absolute inset-0 flex items-center justify-center p-4">
+              <div class="w-full max-w-2xl rounded-2xl bg-white p-5 shadow-xl">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <div class="text-lg font-semibold">Export narrative</div>
+                    <div class="text-sm text-slate-500">Copy into a review, promotion story, or feedback doc.</div>
+                  </div>
+                  <button id="closeExport" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium hover:bg-slate-50">Close</button>
+                </div>
+
+                <textarea id="exportText" rows="10" class="mt-4 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"></textarea>
+
+                <div class="mt-3 flex items-center justify-end gap-2">
+                  <button id="copyExport" class="rounded-xl bg-brand px-3 py-2 text-sm font-semibold text-white hover:bg-slate-800">Copy</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Settings modal -->
+          <div id="settingsModal" class="hidden fixed inset-0 z-30">
+            <div class="absolute inset-0 bg-black/40"></div>
+            <div class="absolute inset-0 flex items-center justify-center p-4">
+              <div class="w-full max-w-xl rounded-2xl bg-white p-5 shadow-xl">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <div class="text-lg font-semibold">Settings</div>
+                    <div class="text-sm text-slate-500">Optional AI mode.</div>
+                  </div>
+                  <button id="closeSettings" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium hover:bg-slate-50">Close</button>
+                </div>
+
+                <div class="mt-4 space-y-4">
+                  <div class="rounded-2xl bg-slate-50 p-4">
+                    <div class="text-sm font-semibold">AI mode</div>
+                    <p class="mt-1 text-sm text-slate-600">
+                      If you add an API key, we can switch from hardcoded phrasing to AI-generated narratives.
+                      If you don’t, everything still works.
+                    </p>
+                  </div>
+
+                  <div>
+                    <label class="text-sm font-medium">OpenAI API Key (optional)</label>
+                    <input id="apiKey" type="password" class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+                      placeholder="sk-... (stored locally on this device)"
+                    />
+                    <p class="mt-1 text-xs text-slate-500">Stored in LocalStorage. For demo purposes only.</p>
+                  </div>
+
+                  <div class="flex items-center justify-between rounded-2xl bg-slate-50 p-4">
+                    <div>
+                      <div class="text-sm font-semibold">Use AI mode</div>
+                      <div class="text-xs text-slate-500">Falls back to hardcoded if key is missing.</div>
+                    </div>
+                    <button id="toggleAi" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium hover:bg-slate-100">
+                      Toggle
+                    </button>
+                  </div>
+
+                  <div class="flex items-center justify-end gap-2">
+                    <button id="saveSettings" class="rounded-xl bg-brand px-3 py-2 text-sm font-semibold text-white hover:bg-brand">Save</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Toast -->
+          <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 z-40 hidden -translate-x-1/2">
+            <div id="toastInner" class="toast-enter rounded-2xl bg-brand px-4 py-3 text-sm text-white shadow-lg">
+              Saved.
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
